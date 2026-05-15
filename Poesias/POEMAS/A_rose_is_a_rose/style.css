@@ -1,0 +1,18 @@
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+canvas {
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+
+header {
+  text-align: center;
+  background-color: pink;
+  color: skyblue;
+  padding: 20px;
+}

@@ -1,0 +1,32 @@
+body {
+  background-color: #E8E8E8;
+  font-family: 'Open Sans', sans-serif;
+}
+
+button {
+  background-color: #4CAF50;
+  color: white;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+p {
+  font-size: 20px;
+  line-height: 1.5;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#outputP1, #outputP2 {
+  font-weight: bold;
+  color: #333;
+}
+
+#outputP3 {
+  font-style: italic;
+  color: #F44336;
+}

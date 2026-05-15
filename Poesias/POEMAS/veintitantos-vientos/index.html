@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.js"></script>
+    <script src="https://freshfork.github.io/p5.EasyCam/p5.easycam.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/addons/p5.sound.min.js"></script>
+    <!-- OR import the library via CDN: https://cdn.jsdelivr.net/gh/freshfork/p5.EasyCam/p5.easycam.min.js -->
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="../../../css/poe-back.css">
+  </head>
+  <body>
+    <a href="../../../index.html" class="poe-back" aria-label="Volver al inicio"><span class="poe-back__icon" aria-hidden="true">←</span><span class="poe-back__text">Inicio</span></a>
+    <div id="sketch-container"></div>
+    <div id="controls-container">
+      <button id="play-pause-btn">Detener</button>
+      <input
+        type="range"
+        id="illumination-slider"
+        min="0"
+        max="0.75"
+        step="0.01"
+        value="0.25"
+      />
+    </div>
+    <script src="sketch.js"></script>
+  </body>
+</html>

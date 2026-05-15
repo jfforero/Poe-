@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>POE+ — Poesía interactiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0c0a14;
+      --bg-card: rgba(28, 24, 42, 0.72);
+      --accent-1: #e8a87c;
+      --accent-2: #c77dff;
+      --accent-3: #7fdbda;
+      --text: #f4f0eb;
+      --text-muted: rgba(244, 240, 235, 0.55);
+      --border: rgba(255, 255, 255, 0.08);
+      --glow: rgba(199, 125, 255, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Outfit", system-ui, sans-serif;
+      font-weight: 300;
+      color: var(--text);
+      background: var(--bg-deep);
+      line-height: 1.5;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(199, 125, 255, 0.22), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 20%, rgba(232, 168, 124, 0.15), transparent),
+        radial-gradient(ellipse 50% 50% at 50% 100%, rgba(127, 219, 218, 0.1), transparent),
+        var(--bg-deep);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(2.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+
+    @media (min-width: 640px) {
+      .page {
+        padding: 2.5rem 1.5rem 4rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .page {
+        padding: 3rem 1.5rem 4rem;
+      }
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: clamp(2rem, 6vw, 3.5rem);
+    }
+
+    .logo {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(3rem, 10vw, 5rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2) 50%, var(--accent-3));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: clamp(0.7rem, 2.5vw, 1rem);
+      color: var(--text-muted);
+      letter-spacing: clamp(0.08em, 0.5vw, 0.2em);
+      text-transform: uppercase;
+      padding: 0 0.5rem;
+    }
+
+    .count {
+      margin-top: 1.25rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .count strong {
+      color: var(--accent-1);
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      list-style: none;
+    }
+
+    @media (min-width: 480px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.15rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.25rem;
+      }
+    }
+
+    .poem-card {
+      position: relative;
+      display: block;
+      padding: clamp(1.25rem, 4vw, 1.75rem) clamp(1.1rem, 3vw, 1.5rem);
+      min-height: 44px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .poem-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: linear-gradient(135deg, rgba(199, 125, 255, 0.12), rgba(232, 168, 124, 0.08));
+      transition: opacity 0.35s ease;
+    }
+
+    .poem-card:hover,
+    .poem-card:focus-visible {
+      transform: translateY(-4px);
+      border-color: rgba(199, 125, 255, 0.35);
+      box-shadow: 0 20px 40px -12px var(--glow);
+      outline: none;
+    }
+
+    .poem-card:hover::before,
+    .poem-card:focus-visible::before {
+      opacity: 1;
+    }
+
+    .poem-card__index {
+      position: relative;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      color: var(--accent-3);
+      margin-bottom: 0.75rem;
+    }
+
+    .poem-card__title {
+      position: relative;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+      font-weight: 500;
+      line-height: 1.25;
+      transition: color 0.25s ease;
+    }
+
+    .poem-card:hover .poem-card__title {
+      color: var(--accent-1);
+    }
+
+    .poem-card__arrow {
+      position: relative;
+      display: inline-block;
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+    .poem-card:hover .poem-card__arrow {
+      color: var(--accent-2);
+      transform: translateX(4px);
+    }
+
+    .loading,
+    .error {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .error {
+      color: #f4a4a4;
+    }
+
+    footer {
+      margin-top: 4rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    footer a {
+      color: var(--accent-2);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 479px) {
+      footer {
+        margin-top: 2.5rem;
+        padding: 0 0.5rem;
+        line-height: 1.6;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .poem-card {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1 class="logo">POE+</h1>
+      <p class="tagline">Poesía + Código </p>
+      <p class="count" id="poemCount" hidden></p>
+    </header>
+
+    <main>
+      <p class="loading" id="status">Cargando poemas…</p>
+      <ul class="grid" id="poemGrid" hidden></ul>
+    </main>
+
+    <footer class="credit">
+      FOR(340) · <a href="https://www.emotional-machines.com" target="_blank" rel="noopener">emotional-machines</a>
+    </footer>
+  </div>
+
+  <script>
+    const POEMS_BASE = "Poesias/POEMAS";
+
+  const FALLBACK_POEMS = [
+      { "id": "20veinte", "title": "20veinte" },
+      { "id": "24Vientos", "title": "24 Vientos" },
+      { "id": "A_rose_is_a_rose", "title": "A Rose is a Rose" },
+      { "id": "Baja-expectativa", "title": "Baja Expectativa" },
+      { "id": "Bello", "title": "Bello" },
+      { "id": "El_peso_de_las_palabras", "title": "El Peso de las Palabras" },
+      { "id": "En_train_doublier", "title": "En train d'oublier" },
+      { "id": "Palabras en Cadena", "title": "Palabras en Cadena" },
+      { "id": "Pienso_que", "title": "Pienso que" },
+      { "id": "Post-me", "title": "Post-me" },
+      { "id": "Terra_Ignota", "title": "Terra Ignota" },
+      { "id": "Todo_esta_tan_lleno_de_Nada", "title": "Todo está tan lleno de Nada" },
+      { "id": "veintitantos-vientos", "title": "Veintitantos Vientos" }
+    ];
+
+    function poemHref(id) {
+      const segments = id.split("/").map(encodeURIComponent);
+      return `${POEMS_BASE}/${segments.join("/")}/index.html`;
+    }
+
+    function formatTitle(id) {
+      return id
+        .replace(/_/g, " ")
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function shufflePoems(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderPoems(poems) {
+      const grid = document.getElementById("poemGrid");
+      const status = document.getElementById("status");
+      const countEl = document.getElementById("poemCount");
+
+      const ordered = shufflePoems(poems);
+
+      grid.innerHTML = ordered.map((poem, i) => {
+        const title = poem.title || formatTitle(poem.id);
+        const href = poemHref(poem.id);
+        const num = String(i + 1).padStart(2, "0");
+        return `
+          <li>
+            <a class="poem-card" href="${href}">
+              <span class="poem-card__index">${num}</span>
+              <span class="poem-card__title">${title}</span>
+              <span class="poem-card__arrow">Abrir poema →</span>
+            </a>
+          </li>`;
+      }).join("");
+
+      status.hidden = true;
+      grid.hidden = false;
+      countEl.hidden = false;
+      //countEl.innerHTML = `Toca o Habla cada una de las <strong>${ordered.length}</strong> obras en la colección`;
+      countEl.innerHTML = `Toca o Habla`;
+    }
+
+    async function loadPoems() {
+      const status = document.getElementById("status");
+      try {
+        const res = await fetch("poems.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("manifest unavailable");
+        const data = await res.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error("empty manifest");
+        renderPoems(data);
+      } catch {
+        renderPoems(FALLBACK_POEMS);
+        status.hidden = true;
+      }
+    }
+
+    loadPoems();
+  </script>
+</body>
+</html>
